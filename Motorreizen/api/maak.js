@@ -214,7 +214,12 @@ export async function POST(request) {
         send({ klaar: true, id });
       } catch (e) {
         console.error('maak-fout', e);
-        send({ fout: e instanceof Fout ? e.message : 'Er ging iets mis bij het maken van de reisgids. Probeer het later opnieuw.' });
+        const m = String(e?.message || '') + ' ' + String(e?.cause?.responseBody || '');
+        let fout = e instanceof Fout ? e.message : 'Er ging iets mis bij het maken van de reisgids. Probeer het later opnieuw.';
+        if (/customer_verification_required|add a credit card/i.test(m)) fout = 'De AI kon niet gestart worden: het AI-tegoed van Vercel is nog niet geactiveerd. Voeg in het Vercel-dashboard (AI Gateway) een betaalkaart toe om het gratis tegoed te gebruiken.';
+        else if (/insufficient|quota|credit|balance|402/i.test(m)) fout = 'Het AI-tegoed van Vercel is op. Vul het aan in het Vercel-dashboard (AI Gateway).';
+        else if (/rate.?limit|429/i.test(m)) fout = 'De AI is even te druk. Probeer het over een minuut opnieuw.';
+        send({ fout });
       }
       ctrl.close();
     },
