@@ -1,0 +1,74 @@
+:root{--bg:#f6f3ee;--fg:#0f172a;--muted:#64748b;--line:#e5ded2;--card:#fff;--primary:#c2410c;--primary-hi:#ea580c;--shadow:0 10px 30px rgba(15,23,42,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--primary-hi);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.hero{position:relative;color:#fff;min-height:440px;display:flex;align-items:flex-end;background:#0f172a url('/alpen-passenparade/img/stelvio.jpg') center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.15) 0%,rgba(15,23,42,.55) 55%,rgba(15,23,42,.92) 100%)}
+.hero .wrap{position:relative;padding-top:60px;padding-bottom:40px;width:100%}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#fdba74}
+h1{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,7vw,72px);line-height:1;margin:8px 0 12px;text-transform:uppercase;letter-spacing:.5px}
+.hero p{max-width:620px;font-size:17px;color:#e2e8f0;margin:0}
+h2{font-family:Oswald,sans-serif;font-weight:600;font-size:28px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.3px}
+.sub{color:var(--muted);margin:0 0 18px}
+section{padding:44px 0}
+/* maak-vak */
+.maak{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;margin-top:-70px;position:relative}
+.maak h2{font-size:24px}
+.form{display:grid;grid-template-columns:1fr 230px auto;gap:10px;margin-top:14px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#334155}
+input{font:16px Inter,sans-serif;padding:13px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--fg);width:100%}
+input:focus{border-color:var(--primary-hi);outline:none;box-shadow:0 0 0 3px rgba(234,88,12,.2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font:600 15px Inter,sans-serif;cursor:pointer;background:var(--primary);color:#fff;align-self:end;min-height:49px;white-space:nowrap}
+.btn:hover{background:#9a3412}
+.btn[disabled]{opacity:.6;cursor:wait}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.voortgang{margin-top:18px;display:none;border-top:1px solid var(--line);padding-top:16px}
+.voortgang.on{display:block}
+.stappen{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.stappen li{display:flex;gap:10px;align-items:center;font-size:14px;color:#94a3b8}
+.stappen li .b{width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-weight:700}
+.stappen li.bezig{color:var(--fg);font-weight:600}
+.stappen li.bezig .b{border-color:var(--primary-hi);border-top-color:transparent;animation:d .8s linear infinite}
+.stappen li.klaar{color:#334155}
+.stappen li.klaar .b{background:#16a34a;border-color:#16a34a;color:#fff}
+.stappen li.klaar .b:after{content:"✓"}
+@keyframes d{to{transform:rotate(360deg)}}
+.melding{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
+.melding.fout{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.melding.ok{display:block;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+/* reizen */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.reis{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.reis:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.reis .img{aspect-ratio:16/9;background:#cbd5e1 center/cover;position:relative}
+.reis .tag{position:absolute;left:12px;top:12px;background:rgba(15,23,42,.8);color:#fff;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px}
+.reis .tag.new{background:var(--primary)}
+.reis .t{padding:14px 16px 16px}
+.reis h3{font-family:Oswald,sans-serif;font-weight:500;font-size:21px;margin:0 0 4px;text-transform:uppercase;line-height:1.15}
+.reis .m{font-size:13.5px;color:var(--muted)}
+.leeg{color:var(--muted);font-size:14px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+@media (max-width:760px){.form{grid-template-columns:1fr}.btn{width:100%}.hero{min-height:380px}.maak{margin-top:-50px;padding:18px}}
+@media (prefers-reduced-motion:reduce){.reis{transition:none}.stappen li.bezig .b{animation:none}}
+
+.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:10px}
+.topbar a,.topbar button{color:#fff;text-decoration:none;font:600 13.5px Inter,sans-serif;background:rgba(15,23,42,.55);border:0;padding:8px 13px;border-radius:999px;backdrop-filter:blur(6px);cursor:pointer}
+.topbar .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.topbar .who{font-size:12.5px;color:#e2e8f0;background:rgba(15,23,42,.55);padding:8px 12px;border-radius:999px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5)}
+.btn.ghost:hover{background:rgba(255,255,255,.25)}
+.btn.dark{background:var(--fg)}.btn.dark:hover{background:#1e293b}
+.btn.light{background:#fff;color:var(--fg);border:1px solid var(--line)}.btn.light:hover{background:#f8fafc}
+.reis-wrap{position:relative}
+.del{position:absolute;top:10px;right:10px;z-index:2;border:0;border-radius:999px;background:rgba(15,23,42,.8);color:#fff;font:600 12px Inter,sans-serif;padding:6px 10px;cursor:pointer}
+.del:hover{background:#b91c1c}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px}
+.panel h2{font-size:24px}
+.stack{display:grid;gap:12px;max-width:420px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;display:none}
+.toast.on{display:block}
+.admin .hero .wrap{padding-bottom:110px}
+a.btn{text-decoration:none}

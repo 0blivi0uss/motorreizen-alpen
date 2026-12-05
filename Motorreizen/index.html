@@ -7,75 +7,22 @@
 <meta name="description" content="Reisgidsen voor motorreizen met kaart, routes, rijtijden en foto's. Plak een link van een reis en maak er zelf een.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f6f3ee;--fg:#0f172a;--muted:#64748b;--line:#e5ded2;--card:#fff;--primary:#c2410c;--primary-hi:#ea580c;--shadow:0 10px 30px rgba(15,23,42,.10)}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.5}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--primary-hi);outline-offset:2px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.hero{position:relative;color:#fff;min-height:440px;display:flex;align-items:flex-end;background:#0f172a url('alpen-passenparade/img/stelvio.jpg') center/cover}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.15) 0%,rgba(15,23,42,.55) 55%,rgba(15,23,42,.92) 100%)}
-.hero .wrap{position:relative;padding-top:60px;padding-bottom:40px;width:100%}
-.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#fdba74}
-h1{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(40px,7vw,72px);line-height:1;margin:8px 0 12px;text-transform:uppercase;letter-spacing:.5px}
-.hero p{max-width:620px;font-size:17px;color:#e2e8f0;margin:0}
-h2{font-family:Oswald,sans-serif;font-weight:600;font-size:28px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.3px}
-.sub{color:var(--muted);margin:0 0 18px}
-section{padding:44px 0}
-/* maak-vak */
-.maak{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;margin-top:-70px;position:relative}
-.maak h2{font-size:24px}
-.form{display:grid;grid-template-columns:1fr 230px auto;gap:10px;margin-top:14px}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#334155}
-input{font:16px Inter,sans-serif;padding:13px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--fg);width:100%}
-input:focus{border-color:var(--primary-hi);outline:none;box-shadow:0 0 0 3px rgba(234,88,12,.2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font:600 15px Inter,sans-serif;cursor:pointer;background:var(--primary);color:#fff;align-self:end;min-height:49px;white-space:nowrap}
-.btn:hover{background:#9a3412}
-.btn[disabled]{opacity:.6;cursor:wait}
-.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
-.voortgang{margin-top:18px;display:none;border-top:1px solid var(--line);padding-top:16px}
-.voortgang.on{display:block}
-.stappen{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.stappen li{display:flex;gap:10px;align-items:center;font-size:14px;color:#94a3b8}
-.stappen li .b{width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-weight:700}
-.stappen li.bezig{color:var(--fg);font-weight:600}
-.stappen li.bezig .b{border-color:var(--primary-hi);border-top-color:transparent;animation:d .8s linear infinite}
-.stappen li.klaar{color:#334155}
-.stappen li.klaar .b{background:#16a34a;border-color:#16a34a;color:#fff}
-.stappen li.klaar .b:after{content:"✓"}
-@keyframes d{to{transform:rotate(360deg)}}
-.melding{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
-.melding.fout{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
-.melding.ok{display:block;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
-/* reizen */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.reis{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.reis:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.reis .img{aspect-ratio:16/9;background:#cbd5e1 center/cover;position:relative}
-.reis .tag{position:absolute;left:12px;top:12px;background:rgba(15,23,42,.8);color:#fff;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px}
-.reis .tag.new{background:var(--primary)}
-.reis .t{padding:14px 16px 16px}
-.reis h3{font-family:Oswald,sans-serif;font-weight:500;font-size:21px;margin:0 0 4px;text-transform:uppercase;line-height:1.15}
-.reis .m{font-size:13.5px;color:var(--muted)}
-.leeg{color:var(--muted);font-size:14px}
-footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
-@media (max-width:760px){.form{grid-template-columns:1fr}.btn{width:100%}.hero{min-height:380px}.maak{margin-top:-50px;padding:18px}}
-@media (prefers-reduced-motion:reduce){.reis{transition:none}.stappen li.bezig .b{animation:none}}
-</style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <header class="hero">
+  <div class="topbar"><span></span><div class="right" id="beheerbalk"></div></div>
   <div class="wrap">
     <div class="eyebrow">Motorreizen</div>
     <h1>Reisgidsen</h1>
-    <p>Per reis een kaart met satellietbeelden, routes per dag, kilometers, rijtijden en foto's van de omgeving. Plak hieronder een link van een reis om er zelf een te maken.</p>
+    <p>Per reis een kaart met satellietbeelden, routes per dag, kilometers, rijtijden en foto's van de omgeving.</p>
+    <div class="ctas"><a class="btn" href="/reizen">Bekijk het reisoverzicht →</a></div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="maak" id="maak">
-    <h2>Nieuwe reisgids maken</h2>
+  <div class="maak" id="maak" hidden>
+    <h2>Nieuwe reisgids maken <span style="font:600 11px Inter;letter-spacing:.6px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:999px;padding:3px 8px;vertical-align:middle">ALLEEN BEHEERDER</span></h2>
     <p class="sub" style="margin:0">Plak de link van een reispagina, bijvoorbeeld een motorreis van MTR Motorreizen. AI leest het dagprogramma uit en maakt er een reisgids van.</p>
     <form class="form" id="form" novalidate>
       <label class="f">Link van de reis
@@ -93,59 +40,48 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px;border-top:1px so
     </div>
   </div>
 
-  <section>
+  <section id="lijst">
     <h2>Reizen</h2>
-    <p class="sub">Klik op een reis om de reisgids te openen.</p>
-    <div class="grid" id="reizen">
-      <a class="reis" href="alpen-passenparade/">
-        <div class="img" style="background-image:url('alpen-passenparade/img/selva.jpg')"><span class="tag">Met 3D-weergave</span></div>
-        <div class="t"><h3>Alpen Passenparade</h3><div class="m">MTR Motorreizen · 11 dagen · Oostenrijk · Zwitserland · Italië</div></div>
-      </a>
-    </div>
-    <p class="leeg" id="laden">Bewaarde reizen laden…</p>
+    <p class="sub">Klik op een reis om de reisgids te openen. Deel <a href="/reizen">het reisoverzicht</a> met je reisgenoten: daar is geen inlog voor nodig.</p>
+    <div class="grid" id="reizen"></div>
   </section>
 </main>
-<footer><div class="wrap">Reisinformatie komt van de pagina's van de reisorganisaties; routes zijn indicatief (OSRM / OpenStreetMap). Foto's: Wikimedia Commons. Satellietbeelden: Sentinel-2 cloudless – s2maps.eu door EOX IT Services GmbH (bevat gewijzigde Copernicus Sentinel-data).</div></footer>
+<footer><div class="wrap"><p style="margin:0 0 8px"><a href="/beheer" id="beheerlink">Beheerder? Inloggen</a></p>Reisinformatie komt van de pagina's van de reisorganisaties; routes zijn indicatief (OSRM / OpenStreetMap). Foto's: Wikimedia Commons. Satellietbeelden: Sentinel-2 cloudless – s2maps.eu door EOX IT Services GmbH (bevat gewijzigde Copernicus Sentinel-data).</div></footer>
 
+<script src="/assets/site.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STAPPEN=['Reispagina ophalen','Reisprogramma uitlezen met AI','Plaatsen en passen op de kaart zetten','Routes per dag berekenen',"Foto's zoeken",'Reisgids opslaan'];
-
-async function laadReizen(){
-  try{
-    const r=await fetch('/api/reizen',{cache:'no-store'});const lijst=r.ok?await r.json():[];
-    const g=$('#reizen');
-    lijst.forEach(x=>{
-      const a=document.createElement('a');a.className='reis';a.href='/reis?id='+encodeURIComponent(x.id);
-      a.innerHTML=`<div class="img"${x.foto?` style="background-image:url('${esc(x.foto)}')"`:''}><span class="tag new">Gemaakt met AI</span></div><div class="t"><h3>${esc(x.titel)}</h3><div class="m">${[x.organisator,x.dagen?x.dagen+' dagen':'',x.regio].filter(Boolean).map(esc).join(' · ')}</div></div>`;
-      g.appendChild(a);
-    });
-    $('#laden').textContent=lijst.length?'':'';
-  }catch(e){$('#laden').textContent=''}
-}
-laadReizen();
+(async()=>{
+  const st=await authStatus();const admin=!!st.admin;
+  if(admin){
+    $('#maak').hidden=false;document.body.classList.add('admin');$('#lijst').style.paddingTop='44px';
+    $('#beheerbalk').innerHTML=`<span class="who">Beheerder: ${esc(st.admin.email)}</span><a href="/beheer">Account</a><button id="uit">Uitloggen</button>`;
+    $('#uit').onclick=uitloggen;$('#beheerlink').textContent='Accountinstellingen';
+  }else{$('#lijst').style.paddingTop='44px'}
+  toonReizen($('#reizen'),{admin});
+})();
 
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const url=$('#url').value.trim(),start=$('#start').value.trim();
   const mel=$('#melding');mel.className='melding';mel.textContent='';
-  if(!/^https?:\/\/\S+\.\S+/.test(url)){mel.className='melding fout';mel.textContent='Plak een volledige link, beginnend met https://';$('#voortgang').classList.add('on');$('#url').focus();return}
-  const go=$('#go');go.disabled=true;go.textContent='Bezig…';
   $('#voortgang').classList.add('on');
+  if(!/^https?:\/\/\S+\.\S+/.test(url)){mel.className='melding fout';mel.textContent='Plak een volledige link, beginnend met https://';$('#stappen').innerHTML='';$('#url').focus();return}
+  const go=$('#go');go.disabled=true;go.textContent='Bezig…';
   $('#stappen').innerHTML=STAPPEN.map((t,i)=>`<li data-i="${i+1}"><span class="b"></span><span>${t}</span></li>`).join('');
   const zet=n=>document.querySelectorAll('#stappen li').forEach(li=>{const i=+li.dataset.i;li.className=i<n?'klaar':i===n?'bezig':''});
   zet(1);
   try{
     const res=await fetch('/api/maak',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,start})});
-    if(!res.ok||!res.body)throw new Error('De server reageerde niet goed ('+res.status+').');
+    if(!res.ok){let m='De server reageerde niet goed ('+res.status+').';try{m=(await res.json()).fout||m}catch{}throw new Error(m)}
     const rd=res.body.getReader(),dec=new TextDecoder();let buf='',klaar=null,fout=null;
     while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
       let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;
         const m=JSON.parse(line);if(m.stap)zet(m.stap);if(m.klaar)klaar=m;if(m.fout)fout=m.fout;}}
     if(fout)throw new Error(fout);
     if(!klaar)throw new Error('De verbinding werd verbroken voordat de reisgids klaar was. Probeer het nog eens.');
-    zet(99);mel.className='melding ok';mel.innerHTML='Klaar! De reisgids wordt geopend…';
+    zet(99);mel.className='melding ok';mel.textContent='Klaar! De reisgids wordt geopend…';
     location.href='/reis?id='+encodeURIComponent(klaar.id);
   }catch(err){
     mel.className='melding fout';mel.textContent=err.message||'Er ging iets mis.';

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { put } from '@vercel/blob';
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import { currentAdmin, sameOrigin, json } from './_auth.js';
 
 
 const MODEL = process.env.REIS_MODEL || 'anthropic/claude-sonnet-5.5';
@@ -141,6 +142,8 @@ const slugify = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').re
 
 // ---------- handler ----------
 export async function POST(request) {
+  if (!sameOrigin(request)) return json({ fout: 'Niet toegestaan' }, 403);
+  if (!(await currentAdmin(request))) return json({ fout: 'Alleen de beheerder kan reisgidsen maken. Log eerst in.' }, 401);
   const enc = new TextEncoder();
   let body; try { body = await request.json(); } catch { body = {}; }
   const stream = new ReadableStream({
@@ -148,7 +151,6 @@ export async function POST(request) {
       const send = o => ctrl.enqueue(enc.encode(JSON.stringify(o) + '\n'));
       const stap = (n, tekst) => send({ stap: n, tekst });
       try {
-        if (process.env.MAAK_CODE && body.code !== process.env.MAAK_CODE) throw new Fout('Onjuiste toegangscode.');
         stap(1, 'Reispagina ophalen…');
         const u = await veiligeUrl(body.url);
         const pagina = await haalPagina(u);

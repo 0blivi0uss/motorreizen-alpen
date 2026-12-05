@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<title>Reisoverzicht – Motorreizen</title>
+<meta name="description" content="Kies een reis en open de reisgids met kaart, routes, rijtijden en foto's.">
+<meta property="og:title" content="Reisoverzicht – Motorreizen"><meta property="og:description" content="Kies een reis en open de reisgids met kaart, routes en foto's."><meta property="og:image" content="/alpen-passenparade/img/stelvio.jpg">
+</head>
+<body>
+<header class="hero" style="min-height:300px">
+  <div class="topbar"><a href="/">← Home</a><div class="right"><button id="deel">🔗 Kopieer link</button></div></div>
+  <div class="wrap">
+    <div class="eyebrow">Motorreizen</div>
+    <h1>Reisoverzicht</h1>
+    <p>Kies een reis om de reisgids te openen: kaart met satellietbeelden, routes per dag, kilometers, rijtijden en foto's.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section><div class="grid" id="reizen" aria-live="polite"></div></section>
+</main>
+<footer><div class="wrap">Reisinformatie komt van de pagina's van de reisorganisaties; controleer prijzen en data altijd bij de organisator. Foto's: Wikimedia Commons. Satellietbeelden: Sentinel-2 cloudless – s2maps.eu (EOX).</div></footer>
+<script src="/assets/site.js"></script>
+<script>
+toonReizen(document.getElementById('reizen'));
+document.getElementById('deel').onclick=async()=>{const u=location.origin+'/reizen';
+  try{if(navigator.share){await navigator.share({title:'Reisoverzicht – Motorreizen',url:u});return}await navigator.clipboard.writeText(u);toast('Link gekopieerd: '+u)}catch(e){toast(u)}};
+</script>
+</body>
+</html>

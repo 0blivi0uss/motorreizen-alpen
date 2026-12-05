@@ -105,16 +105,16 @@ const passesOf=d=>d.waypoints.filter(w=>w.soort==='pas');
 async function init(){
   const id=new URLSearchParams(location.search).get('id');
   const app=document.getElementById('app');
-  if(!id){app.innerHTML='<div class="status">Geen reis gekozen. <a href="/">Terug naar het overzicht</a></div>';return}
+  if(!id){app.innerHTML='<div class="status">Geen reis gekozen. <a href="/reizen">Terug naar het reisoverzicht</a></div>';return}
   try{const r=await fetch('/api/reis?id='+encodeURIComponent(id));R=await r.json();if(!r.ok)throw new Error(R.fout)}
-  catch(e){app.innerHTML=`<div class="status">${esc(e.message||'Deze reis kon niet geladen worden.')} <a href="/">Terug naar het overzicht</a></div>`;return}
+  catch(e){app.innerHTML=`<div class="status">${esc(e.message||'Deze reis kon niet geladen worden.')} <a href="/reizen">Terug naar het reisoverzicht</a></div>`;return}
   R.dagen.forEach(d=>d.fotos=d.fotos||[]);
   photos=R.dagen.flatMap(d=>d.fotos);
   document.title=R.titel+' – reisgids';
   const kmSum=R.dagen.reduce((s,d)=>s+(d.km_kort||d.route?.km||0),0)+(R.aanrijden?.heen?.km||0)+(R.aanrijden?.terug?.km||0);
   const allPasses=R.dagen.flatMap(passesOf);
   const cover=photos[0]?.src;
-  app.innerHTML=`<header class="hero" style="${cover?`background-image:url('${esc(cover)}')`:''}"><a class="back" href="/">← Alle reizen</a><div class="in">
+  app.innerHTML=`<header class="hero" style="${cover?`background-image:url('${esc(cover)}')`:''}"><a class="back" href="/reizen">← Alle reizen</a><div class="in">
       <div class="eyebrow">${esc(R.organisator||'Reisgids')}</div><h1>${esc(R.titel)}</h1><p>${esc(R.samenvatting)}</p>
       <div class="stats"><div class="stat"><b>${R.dagen.length}</b><span>dagen</span></div>${kmSum?`<div class="stat"><b>±${nl(Math.round(kmSum/50)*50)}</b><span>km${R.aanrijden?' incl. aanrijden':''}</span></div>`:''}<div class="stat"><b>${new Set(allPasses.map(p=>p.naam)).size}</b><span>passen</span></div>${allPasses.length?`<div class="stat"><b>${nl(Math.max(...allPasses.map(p=>p.hoogte_m||0)))} m</b><span>hoogste punt</span></div>`:''}<div class="stat"><b>${esc(R.regio)}</b><span>regio</span></div></div>
     </div></header>
