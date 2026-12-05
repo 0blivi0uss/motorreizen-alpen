@@ -9,7 +9,8 @@ import net from 'node:net';
 import { currentAdmin, sameOrigin, json } from './_auth.js';
 
 
-const MODEL = process.env.REIS_MODEL || 'anthropic/claude-sonnet-5.5';
+// Gemini 2.5 Flash werkt met het gratis AI Gateway-tegoed; met betaald tegoed kan REIS_MODEL bijv. op anthropic/claude-sonnet-5.5
+const MODEL = process.env.REIS_MODEL || 'google/gemini-2.5-flash';
 const UA = 'Motorreizen-reisgids/1.0 (vercel; persoonlijk project)';
 class Fout extends Error {}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -160,7 +161,7 @@ export async function POST(request) {
         const { output: reis } = await generateText({
           model: MODEL,
           output: Output.object({ schema: Reis }),
-          maxOutputTokens: 16000,
+          maxOutputTokens: 30000,
           system: 'Je zet reispagina\'s van (motor)reizen om in gestructureerde data voor een Nederlandstalige reisgids. Neem feiten (dagen, kilometers, prijzen, hotels, passen) alleen over van de pagina; verzin niets. Coördinaten en pashoogtes mag je aanvullen uit algemene kennis, zo nauwkeurig mogelijk. Schrijf alle teksten in het Nederlands.',
           prompt: `Pagina: ${pagina.url}\nTitel: ${pagina.titel}\n\n---\n${pagina.tekst}\n---\n\nHaal de reis met het volledige dagprogramma uit deze pagina.`,
         });
@@ -217,6 +218,7 @@ export async function POST(request) {
         const m = String(e?.message || '') + ' ' + String(e?.cause?.responseBody || '');
         let fout = e instanceof Fout ? e.message : 'Er ging iets mis bij het maken van de reisgids. Probeer het later opnieuw.';
         if (/customer_verification_required|add a credit card/i.test(m)) fout = 'De AI kon niet gestart worden: het AI-tegoed van Vercel is nog niet geactiveerd. Voeg in het Vercel-dashboard (AI Gateway) een betaalkaart toe om het gratis tegoed te gebruiken.';
+        else if (/free tier users do not have access/i.test(m)) fout = 'Dit AI-model zit niet in het gratis tegoed van Vercel. Koop AI Gateway-tegoed of kies een gratis model (instelling REIS_MODEL).';
         else if (/insufficient|quota|credit|balance|402/i.test(m)) fout = 'Het AI-tegoed van Vercel is op. Vul het aan in het Vercel-dashboard (AI Gateway).';
         else if (/rate.?limit|429/i.test(m)) fout = 'De AI is even te druk. Probeer het over een minuut opnieuw.';
         send({ fout });
