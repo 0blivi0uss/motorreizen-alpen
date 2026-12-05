@@ -1,0 +1,11 @@
+{
+  "name": "motorreizen",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "ai": "^7.1.1",
+    "zod": "^4.6.7"
+  }
+}

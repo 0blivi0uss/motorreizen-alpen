@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reisgids – Motorreizen</title>
+<link rel="stylesheet" href="/lib/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ee;--fg:#0f172a;--muted:#64748b;--line:#e5ded2;--card:#fff;--primary:#c2410c;--primary-hi:#ea580c;--shadow:0 8px 24px rgba(15,23,42,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--primary-hi);outline-offset:2px;border-radius:6px}
+.hero{position:relative;color:#fff;min-height:330px;display:flex;align-items:flex-end;background:#0f172a center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.2),rgba(15,23,42,.6) 55%,rgba(15,23,42,.94))}
+.hero .in{position:relative;padding:22px 24px 26px;width:100%;max-width:1400px;margin:0 auto}
+.back{position:absolute;top:16px;left:24px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;background:rgba(15,23,42,.55);padding:7px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#fdba74}
+h1{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(32px,5.5vw,58px);line-height:1.02;margin:6px 0 10px;text-transform:uppercase}
+.hero p{max-width:760px;color:#e2e8f0;margin:0 0 16px;font-size:15.5px}
+.stats{display:flex;flex-wrap:wrap;gap:22px}
+.stat b{display:block;font-family:Oswald,sans-serif;font-size:24px;font-weight:500;line-height:1.1}
+.stat span{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:#cbd5e1}
+nav{position:sticky;top:0;z-index:1000;display:flex;gap:6px;overflow-x:auto;padding:10px 24px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:thin}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--fg);display:flex;align-items:center;gap:7px}
+nav button i{width:9px;height:9px;border-radius:50%}
+nav button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+main{display:grid;grid-template-columns:minmax(360px,470px) 1fr;height:calc(100vh - 57px);position:sticky;top:57px}
+#panel{overflow-y:auto;padding:22px 24px 50px;border-right:1px solid var(--line)}
+#map{height:100%;background:#16232b}
+.kicker{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:7px}
+.kicker i{width:10px;height:10px;border-radius:3px}
+h2{font-family:Oswald,sans-serif;font-weight:600;font-size:28px;margin:4px 0 12px;line-height:1.1;text-transform:uppercase}
+h3{font-family:Oswald,sans-serif;font-weight:500;font-size:17px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.4px}
+p{font-size:14.5px;margin:0 0 10px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.metric b{display:block;font-family:Oswald,sans-serif;font-size:21px;font-weight:500}
+.metric span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;margin:0 6px 6px 0}
+ul.hl{margin:0;padding-left:19px;font-size:14.5px}
+ul.hl li{margin-bottom:3px}
+.passes{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.passes div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f1ede6;font-size:14px}
+.passes div:last-child{border:0}
+.passes span{color:var(--muted);font-variant-numeric:tabular-nums}
+.cover{border-radius:14px;overflow:hidden;margin:0 0 16px;position:relative;aspect-ratio:16/9;background:#ddd;cursor:zoom-in}
+.cover img,.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.cover figcaption,.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;font-size:11.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal figure{margin:0;position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#ddd;cursor:zoom-in}
+.daycard{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.daycard:hover{border-color:#cbd5e1;box-shadow:var(--shadow)}
+.daycard img,.daycard .ph{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#e2e8f0}
+.daycard .t{font-weight:600;font-size:14px;display:flex;gap:7px;align-items:center}
+.daycard .t i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.daycard .m{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+td{padding:8px 11px;border-bottom:1px solid #f1ede6;vertical-align:top}
+td:first-child{color:var(--muted);width:40%}
+.note{font-size:12.5px;color:var(--muted);background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-top:16px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--fg);color:#fff}
+.btn.l{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.credits{font-size:11.5px;color:var(--muted)}
+.lbl{background:rgba(255,255,255,.94);border:1px solid #ccc;border-radius:5px;padding:1px 6px;font:600 11px Inter,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.lbl.base{background:var(--primary);color:#fff;border:0}
+.leaflet-tooltip.lbl:before{display:none}
+.legend{background:#fff;border-radius:10px;padding:8px 11px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.3);line-height:1.7}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#lb{position:fixed;inset:0;background:rgba(10,10,12,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:3000;padding:20px}
+#lb.on{display:flex}#lb img{max-width:96vw;max-height:80vh;border-radius:8px}
+#lb .cap{color:#e2e8f0;font-size:13.5px;margin-top:10px;text-align:center}#lb .cap a{color:#cbd5e1}
+#lb button{position:absolute;top:14px;right:18px;background:none;border:0;color:#fff;font-size:32px;cursor:pointer}
+.status{padding:60px 24px;text-align:center;color:var(--muted)}
+@media (max-width:900px){main{grid-template-columns:1fr;height:auto;position:static}#map{height:48vh;order:-1;position:sticky;top:57px;z-index:1}#panel{border:0;overflow:visible}}
+</style>
+</head>
+<body>
+<div id="app"><div class="status">Reisgids laden…</div></div>
+<div id="lb" role="dialog" aria-label="Foto"><button aria-label="Sluiten">×</button><img alt=""><div class="cap"></div></div>
+<script src="/lib/leaflet.js"></script>
+<script>
+const COLORS=["#2563eb","#dc2626","#0891b2","#9333ea","#16a34a","#ea580c","#db2777","#ca8a04","#0d9488","#4f46e5","#be123c","#65a30d","#0369a1","#a21caf"];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const col=n=>COLORS[(n-1)%COLORS.length];
+const nl=n=>Number(n).toLocaleString('nl-NL');
+const fmtH=h=>{const m=Math.round(h*2)/2;return m%1?Math.floor(m)+',5':String(m)};
+let R,map,dayLayers={},passMarkers=[],labelLayers={},photos=[];
+
+function ritUren(d){ // rijtijd: routeplanner-snelheid toegepast op de km van de reispagina
+  const r=d.route;if(!r||!r.km)return null;const v=r.km/r.uur;
+  const a=d.km_kort?d.km_kort/v:r.uur,b=d.km_lang?d.km_lang/v:null;return b?[a,b]:[a];
+}
+const ritTxt=d=>{const u=ritUren(d);return !u?'–':u.length>1?`${fmtH(u[0])}–${fmtH(u[1])} u`:`±${fmtH(u[0])} u`};
+const kmTxt=d=>d.km_kort?(d.km_lang?`${nl(d.km_kort)} / ${nl(d.km_lang)}`:nl(d.km_kort)):d.route?('±'+nl(d.route.km)):'–';
+function aankomst(h,start='09:00'){const [H,M]=start.split(':').map(Number);let t=H*60+M+Math.round((h+(h<=5?1.5:2))*60);t=Math.round(t/15)*15;return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function planTxt(d){const u=ritUren(d);if(!u)return '';const s=u[0]>6.5?'08:00':'09:00';return `Vertrek <b>${s}</b> · aankomst ±<b>${aankomst(u[0],s)}</b>${u[1]?` (kort) / ±<b>${aankomst(u[1],s)}</b> (lang)`:''} <span style="color:var(--muted)">· incl. pauzes</span>`}
+const passesOf=d=>d.waypoints.filter(w=>w.soort==='pas');
+
+async function init(){
+  const id=new URLSearchParams(location.search).get('id');
+  const app=document.getElementById('app');
+  if(!id){app.innerHTML='<div class="status">Geen reis gekozen. <a href="/">Terug naar het overzicht</a></div>';return}
+  try{const r=await fetch('/api/reis?id='+encodeURIComponent(id));R=await r.json();if(!r.ok)throw new Error(R.fout)}
+  catch(e){app.innerHTML=`<div class="status">${esc(e.message||'Deze reis kon niet geladen worden.')} <a href="/">Terug naar het overzicht</a></div>`;return}
+  R.dagen.forEach(d=>d.fotos=d.fotos||[]);
+  photos=R.dagen.flatMap(d=>d.fotos);
+  document.title=R.titel+' – reisgids';
+  const kmSum=R.dagen.reduce((s,d)=>s+(d.km_kort||d.route?.km||0),0)+(R.aanrijden?.heen?.km||0)+(R.aanrijden?.terug?.km||0);
+  const allPasses=R.dagen.flatMap(passesOf);
+  const cover=photos[0]?.src;
+  app.innerHTML=`<header class="hero" style="${cover?`background-image:url('${esc(cover)}')`:''}"><a class="back" href="/">← Alle reizen</a><div class="in">
+      <div class="eyebrow">${esc(R.organisator||'Reisgids')}</div><h1>${esc(R.titel)}</h1><p>${esc(R.samenvatting)}</p>
+      <div class="stats"><div class="stat"><b>${R.dagen.length}</b><span>dagen</span></div>${kmSum?`<div class="stat"><b>±${nl(Math.round(kmSum/50)*50)}</b><span>km${R.aanrijden?' incl. aanrijden':''}</span></div>`:''}<div class="stat"><b>${new Set(allPasses.map(p=>p.naam)).size}</b><span>passen</span></div>${allPasses.length?`<div class="stat"><b>${nl(Math.max(...allPasses.map(p=>p.hoogte_m||0)))} m</b><span>hoogste punt</span></div>`:''}<div class="stat"><b>${esc(R.regio)}</b><span>regio</span></div></div>
+    </div></header>
+    <nav id="nav" aria-label="Dagen"></nav><main><section id="panel" aria-live="polite"></section><div id="map" aria-label="Kaart"></div></main>`;
+  const nav=document.getElementById('nav');
+  [['overzicht','Overzicht'],...R.dagen.map(d=>['dag-'+d.n,'Dag '+d.n,col(d.n)]),['reisboek','📖 Reisboek']].forEach(([id,t,c])=>{
+    const b=document.createElement('button');b.dataset.id=id;b.innerHTML=(c?`<i style="background:${c}"></i>`:'')+esc(t);b.onclick=()=>go(id);nav.appendChild(b)});
+  buildMap();
+  addEventListener('hashchange',()=>go(location.hash.slice(1)||'overzicht',true));
+  go(location.hash.slice(1)||'overzicht',true);
+}
+
+function buildMap(){
+  map=L.map('map',{zoomSnap:.25}).setView([47,10],6);
+  L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:15,maxZoom:17,attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> © EOX (Copernicus Sentinel-data 2020)'}).addTo(map);
+  L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png',{maxNativeZoom:15,maxZoom:17,attribution:'© OpenStreetMap-bijdragers'}).addTo(map);
+  map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('Routes: OSRM, indicatief');
+  const all=[];
+  R.dagen.forEach(d=>{
+    const g=L.layerGroup().addTo(map),c=col(d.n);
+    const pts=d.route?.geo?.length?d.route.geo:d.waypoints.map(w=>[w.lat,w.lon]);all.push(...pts);
+    const cas=L.polyline(pts,{color:'#fff',weight:7,opacity:.85,interactive:false});cas._c=1;g.addLayer(cas);
+    const line=L.polyline(pts,{color:c,weight:4,opacity:.95}).bindTooltip(`Dag ${d.n}: ${esc(d.titel)}`,{sticky:true});line.on('click',()=>go('dag-'+d.n));g.addLayer(line);
+    dayLayers[d.n]=g;
+    const lab=L.layerGroup();const seen=new Set();
+    d.waypoints.forEach(w=>{if(seen.has(w.naam))return;seen.add(w.naam);
+      const isP=w.soort==='pas';
+      lab.addLayer(L.circleMarker([w.lat,w.lon],{radius:isP?5:3.5,color:'#fff',weight:1.5,fillColor:isP?'#0f172a':'#fde68a',fillOpacity:1})
+        .bindTooltip(esc(w.naam)+(isP&&w.hoogte_m?` · ${nl(w.hoogte_m)} m`:''),{permanent:isP,direction:'right',offset:[6,0],className:'lbl'}));});
+    labelLayers[d.n]=lab;
+  });
+  (R.hotels||[]).forEach(h=>L.circleMarker([h.lat,h.lon],{radius:8,color:'#fff',weight:2,fillColor:'#c2410c',fillOpacity:1}).bindTooltip(esc(h.plaats)+(h.nachten?' · '+esc(h.nachten):''),{permanent:true,direction:'right',offset:[8,0],className:'lbl base'}).addTo(map));
+  const A=R.aanrijden;
+  if(A){[A.heen,A.terug].forEach(r=>{if(r?.geo){L.polyline(r.geo,{color:'#fff',weight:3,opacity:.8,dashArray:'6 7'}).bindTooltip('Aanrijroute vanaf '+esc(A.start)).addTo(map);all.push(...r.geo)}});
+    L.circleMarker([A.lat,A.lon],{radius:8,color:'#fff',weight:2,fillColor:'#0f172a',fillOpacity:1}).bindTooltip(esc(A.start)+' · start & thuis',{permanent:true,direction:'right',offset:[8,0],className:'lbl'}).addTo(map);}
+  R._bounds=L.latLngBounds(all.length?all:[[46,10],[47,12]]);
+  const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const e=L.DomUtil.create('div','legend');e.innerHTML='<div><i style="background:#c2410c"></i>Hotel</div><div><i style="background:#0f172a"></i>Pas</div>'+(A?'<div>- - - Aanrijroute</div>':'');return e};lg.addTo(map);
+  map.fitBounds(R._bounds,{padding:[30,30]});
+}
+function highlight(n){
+  Object.entries(dayLayers).forEach(([k,g])=>{const on=n==null||+k===n;g.eachLayer(l=>l.setStyle(l._c?{opacity:on?.85:0}:{opacity:on?.95:.3,weight:on&&n!=null?5:4}));if(on)g.eachLayer(l=>l.bringToFront())});
+  Object.entries(labelLayers).forEach(([k,l])=>{if(n!=null&&+k===n)l.addTo(map);else map.removeLayer(l)});
+}
+const fly=(b,o)=>{matchMedia('(prefers-reduced-motion: reduce)').matches?map.fitBounds(b,o):map.flyToBounds(b,{...o,duration:.8})};
+
+function fig(f,cls){const i=photos.indexOf(f);return `<figure class="${cls}" data-i="${i}" tabindex="0"><img loading="lazy" src="${esc(f.src)}" alt="${esc(f.bijschrift)}"><figcaption>${esc(f.bijschrift)}</figcaption></figure>`}
+
+function go(id,noScroll){
+  const nav=document.getElementById('nav');[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  nav.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  const P=document.getElementById('panel');P.scrollTop=0;
+  if(id.startsWith('dag-')&&R.dagen.find(d=>d.n===+id.slice(4))){
+    const d=R.dagen.find(x=>x.n===+id.slice(4)),n=d.n,i=R.dagen.indexOf(d),ps=passesOf(d);
+    highlight(n);
+    const pts=(d.route?.geo||d.waypoints.map(w=>[w.lat,w.lon]));fly(L.latLngBounds(pts),{padding:[40,40],maxZoom:11});
+    P.innerHTML=`${d.fotos[0]?fig(d.fotos[0],'cover'):''}
+      <div class="kicker"><i style="background:${col(n)}"></i>Dag ${n} van ${R.dagen.length} · ${esc(d.type)}</div><h2>${esc(d.titel)}</h2>
+      <div class="metrics"><div class="metric"><b>${kmTxt(d)}</b><span>km${d.km_lang?' kort/lang':''}</span></div><div class="metric"><b>${ritTxt(d)}</b><span>rijtijd</span></div>
+      <div class="metric"><b>${ps.length||'–'}</b><span>passen</span></div><div class="metric"><b>${ps.some(p=>p.hoogte_m)?nl(Math.max(...ps.map(p=>p.hoogte_m||0)))+' m':'–'}</b><span>hoogste punt</span></div></div>
+      ${planTxt(d)?`<div class="plan">${planTxt(d)}</div>`:''}
+      <p>${esc(d.tekst)}</p><span class="chip">🛏 Overnachting: ${esc(d.overnachting)}</span>
+      ${d.hoogtepunten?.length?`<h3>Hoogtepunten</h3><ul class="hl">${d.hoogtepunten.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}
+      ${ps.length?`<h3>Passen</h3><div class="passes">${ps.map(p=>`<div>${esc(p.naam)}<span>${p.hoogte_m?nl(p.hoogte_m)+' m':''}</span></div>`).join('')}</div>`:''}
+      ${d.fotos.length>1?`<h3>Foto's</h3><div class="gal">${d.fotos.slice(1).map(f=>fig(f,'')).join('')}</div>`:''}
+      <div class="pager">${i>0?`<button class="btn l" data-go="dag-${R.dagen[i-1].n}">← Dag ${R.dagen[i-1].n}</button>`:'<span></span>'}${i<R.dagen.length-1?`<button class="btn" data-go="dag-${R.dagen[i+1].n}">Dag ${R.dagen[i+1].n} →</button>`:`<button class="btn" data-go="reisboek">Reisboek →</button>`}</div>
+      <div class="note">Kilometers en programma komen van de reispagina; de lijn op de kaart en de rijtijd zijn een benadering via een routeplanner (auto). Reken met een groep op passen 10–20% extra.</div>`;
+  }else if(id==='reisboek'){
+    highlight(null);fly(R._bounds,{padding:[30,30]});
+    const A=R.aanrijden;
+    P.innerHTML=`<div class="kicker">Reisboek</div><h2>Alles op een rij</h2>
+      <table>${R.organisator?`<tr><td>Organisator</td><td>${esc(R.organisator)}</td></tr>`:''}<tr><td>Duur</td><td>${R.dagen.length} dagen</td></tr><tr><td>Regio</td><td>${esc(R.regio)}</td></tr>
+      ${(R.prijs||[]).length?`<tr><td>Prijs</td><td>${R.prijs.map(esc).join('<br>')}</td></tr>`:''}
+      ${(R.inbegrepen||[]).length?`<tr><td>Inbegrepen</td><td>${R.inbegrepen.map(esc).join('<br>')}</td></tr>`:''}
+      ${A?`<tr><td>Vertrek vanuit</td><td>${esc(A.start)}${A.heen?`<br>Heen naar ${esc(A.naar)}: ${nl(A.heen.km)} km · ±${fmtH(A.heen.uur)} u`:''}${A.terug?`<br>Terug vanaf ${esc(A.van)}: ${nl(A.terug.km)} km · ±${fmtH(A.terug.uur)} u`:''}</td></tr>`:''}
+      <tr><td>Bron</td><td><a href="${esc(safeUrl(R.bron))}" target="_blank" rel="noopener">${esc(R.bron.replace(/^https?:\/\//,'').slice(0,60))}</a></td></tr></table>
+      ${(R.hotels||[]).length?`<h3>Overnachtingen</h3><table>${R.hotels.map(h=>`<tr><td>${esc(h.nachten)}</td><td>${esc(h.plaats)}${h.naam?' – '+esc(h.naam):''}</td></tr>`).join('')}</table>`:''}
+      <h3>Dag voor dag</h3><table>${R.dagen.map(d=>`<tr><td>Dag ${d.n}. ${esc(d.titel)}</td><td>${kmTxt(d)} km · ${ritTxt(d)}<br><span style="font-size:12.5px;color:var(--muted)">${passesOf(d).map(p=>esc(p.naam)).join(', ')}</span></td></tr>`).join('')}</table>
+      ${(R.let_op||[]).length?`<h3>Aandachtspunten</h3><ul class="hl">${R.let_op.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <div class="note">Deze reisgids is automatisch gemaakt met AI op ${new Date(R.gemaakt).toLocaleDateString('nl-NL')}. Controleer prijzen, data en details altijd op de bronpagina.</div>
+      ${photos.length?`<h3>Fotoverantwoording</h3><p class="credits">Wikimedia Commons: ${photos.map(f=>`${esc(f.bijschrift)} – ${esc(f.maker)}, <a href="${esc(safeUrl(f.bron))}" target="_blank" rel="noopener">${esc(f.licentie)}</a>`).join(' · ')}</p>`:''}
+      <p class="credits">Satellietbeelden: Sentinel-2 cloudless – s2maps.eu door EOX IT Services GmbH (bevat gewijzigde Copernicus Sentinel-data 2020). Routes: OSRM / © OpenStreetMap-bijdragers.</p>`;
+  }else{
+    highlight(null);fly(R._bounds,{padding:[30,30]});
+    const A=R.aanrijden;
+    P.innerHTML=`<div class="kicker">Overzicht</div><h2>${esc(R.titel)}</h2><p>${esc(R.samenvatting)}</p>
+      ${(R.hotels||[]).map(h=>`<span class="chip">🛏 ${esc(h.plaats)}${h.nachten?' · '+esc(h.nachten):''}</span>`).join('')}
+      ${A?`<h3>Aanrijden vanuit ${esc(A.start)}</h3><div class="passes">${A.heen?`<div>Heen → ${esc(A.naar)}<span>${nl(A.heen.km)} km · ±${fmtH(A.heen.uur)} u</span></div>`:''}${A.terug?`<div>Terug ← ${esc(A.van)}<span>${nl(A.terug.km)} km · ±${fmtH(A.terug.uur)} u</span></div>`:''}</div>`:''}
+      <h3>Dag voor dag</h3>${R.dagen.map(d=>`<button class="daycard" data-go="dag-${d.n}">${d.fotos[0]?`<img src="${esc(d.fotos[0].src)}" alt="" loading="lazy">`:'<div class="ph"></div>'}<div><div class="t"><i style="background:${col(d.n)}"></i>Dag ${d.n} · ${esc(d.titel)}</div><div class="m">${kmTxt(d)} km · ${ritTxt(d)} rijden · ${esc(d.type)}</div></div></button>`).join('')}`;
+  }
+  P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  P.querySelectorAll('figure[data-i]').forEach(f=>{f.onclick=()=>openLB(+f.dataset.i);f.onkeydown=e=>{if(e.key==='Enter')openLB(+f.dataset.i)}});
+  if(!noScroll&&innerWidth<900)document.getElementById('panel').scrollIntoView({behavior:'smooth'});
+}
+const lb=document.getElementById('lb');
+function openLB(i){const f=photos[i];if(!f)return;lb.querySelector('img').src=f.src;lb.querySelector('.cap').innerHTML=`${esc(f.bijschrift)}<br><small>Foto: ${esc(f.maker)} · <a href="${esc(safeUrl(f.bron))}" target="_blank" rel="noopener">${esc(f.licentie)}</a></small>`;lb.classList.add('on')}
+lb.onclick=e=>{if(e.target.tagName!=='A')lb.classList.remove('on')};
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+init();
+</script>
+</body>
+</html>
